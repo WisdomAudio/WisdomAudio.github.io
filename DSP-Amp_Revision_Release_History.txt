@@ -6,23 +6,63 @@ SA8 is noted here but this covers all models, where features are appropriate. No
 ----------------------------------------------------------------------------------
 
 Known Bugs (new gen hardware specific):
-> Some systems come up too fast and the Router will assign a new IP address after reload, as the old one is still being held in use.
-> Firmware Update from firmware prior to Rev-xx-xx-46_WebUI-16, or from any previous version to Rev xx-xx-72 or higher, loads but does not auto reboot correctly. If system does not auto reboot after firmware upgrade (1 minute wait time) it will require a Manual Power off from the rear panel to complete normally. This will not cause any problems on the firmware upgrade, only the firs time reboot.
+
+> Firmware Update from firmware prior to Rev-xx-xx-46_WebUI-16, or from any previous version to Rev xx-xx-72 or higher, loads but does not auto reboot correctly. If system does not auto reboot after firmware upgrade (1 minute wait time) it will require a Manual Power off from the rear panel to complete normally. This will not cause any problems on the firmware upgrade, only the first time reboot.
 > In the Speakers-->Advanced Controls-->Crossover: Changing the Crossover Order or Type does not recalculate the available PEQ for the channel. It is possible to have PEQ in the speaker preset that is not active as the maximum DSP has been exceeded. This is a very advanced feature so be careful!
 > When test tone is on and the amp is placed in standby, if the network power save is OFF; on power on the webpage does not update to reflect the reset test tones and enabled speakers. Page must be manually reloaded.
+> System Event Log can display the stored time with an incorrect offset on reboot until the Network Time is updated from an NTP server.
+> Telnet Download Event Log "Print" can hang on large downloads or where the stored log is large causing the system to reboot to recover from a Cortex M0+ hard fault.
 
 Roadmap Features:
+> Signal Sense option for auto standby of amp modules when no audio is playing after xx minutes.
 > Add ping/pong from webpage (client) to close if amplifier (server) is powered off or not responding within a short time, instead of waiting for Router to update open hosts or become stale.
-> Adding low power standby and auto-low power standby options for power mode, to allow muting or disabling only the output modules while leaving all processing on for fast turn on (less than 1sec).
-> Signal Sense option for auto standby of amp modules when no audio is playing after 5 minutes.
-> Temperature sensor reporting.
-> Download Event Log from WebUI into text file.
 > Add 1st order All Pass Filter
 > Add 2nd order All Pass Filter
-> Add MCU hard fault recovery (brown-out or similar) for system auto recovery
+> Add CPU Core Temp query to global commands
+> Add CPU Core Overtemp to Log
+> Add Default Input labels to Routing Matrix display
+
 
 ----------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------
+----------------------------------------------------------------------------------
+Release date 2026-12-21
+DSP_Rev-xx-xx-75_WebUI-42
+
+Changes/Enhancements:
+> Microprocessor Core Temperature sensor display on Audio System tab of Wizard WebUI
+> QuickStart guide PDF not available from System pulldown menu when connected to the internet.
+> Download Event Log from WebUI into text file from Wizard --> System menu. Allows easy way to export the log for further troubleshooting by technical support or engineering.
+> Add IP Address data validation on TCP/IP Configuration in Web form field for static IP. Does not check that the IP Address is available, just that it follows the IPv4 rules.
+> Increased Maximum channel delay in SA-2, SA-3, and SW-1 to 70ms (from 35ms). SA-8 and IA-8 are limited to 35ms.
+> Added PRESET RECALL buttons to index.html page.
+> Added Channels--> METER display averaging and scaling to better emulate a VU meter.
+> Added a GUI pop up window when recalling a stored Preset from the Wizard or Index HTML pages.
+> Separated the Test Tone FREQUENCY from VOLUME controls so that if you are using the SINE WAVE and change the frequency, it will not also send VOLUME which could accidentally increase volume unexpectedly.
+> Improved P3m Phase Filter Correction (no EQ change).
+> Added pop-up text to the Export Config Save dialog box while data is being pulled.
+> Added "GEN 2" label to new models, P3m, ICS3FR, ICI6. Note that this is only a display label and does not change the profile functions.
+> Upped the Core MCU (cortex M0) library to 6.1.1. No functional changes.
+> Improves the reboot from a Firmware Update where the amplifier will always use the previous IP Address, and not request a new IP Address on some routers/switches.
+
+> External Control/Telnet Change Below -->
+> Add Current Active Preet query to global commands by sending Telnet command "Preset", the amplifier will return a number 1-4 is active, or 0 for no preset active
+> Added Telnet global Query commands for currently active DSP settings of Channels [c], Speakers [s], and Output Drivers [d]. 
+> BTL Hardware Setting Mode (Status reporting only) in Telnet, BTL Mode cannot be changed by User (SA8DSP/IA8DSP Only).
+
+Bug Fixes:
+> Fixed a potential slow processor state when recalling presets in fast succession. This adds a small wait time between GUI updates after a PRESET RECALL is requested.
+> Added a NETWORK_SUPERVISOR to automatically restart the network if the core counts a stalled network progress of more than 5 seconds.
+> Added reboot from Hard Fault. If the processor detects a major code fault, such as bad memory, code that cannot return a result, or other major bug that results in the processor falling back to a "hard fault" the unit will automatically reboot.
+> Fixed a bug where a Network Reset could be called repeatedly from the tactile switch when only 1 reset should be called. 
+> Also removed the possibility of accidentally resetting network on bootup by requiring a clean "not pressed" to be seen first.
+> Changed default wifi_station_hostname to "WisdomAudio", should display WisdomAudio as host name in PING and other network discovery tools.
+> Fixes Dante Network Address and Mode not appearing properly after hard reboot, specifically after a firmware update the first time.
+> Fixes a rare condition where SA2 or SA3 DSP did not power on after reboot. MAINS_ON_ACTION_FIXED added to force SA2 and SA3 to always power On bootup. 
+> Fixes a bug in the display of the Time for the Event Log. The time was applying the TimeZone Offset before updating the network time. It now uses the last stored time plus running time until a new Network Time Update is completed.
+> Fixes a potential Cortex M0+ hang (hardware fault) when initiating WebUI "Reboot Amplifier" option. The amplifier would power down but require manual reboot using the hard switch. 
+
+
 ----------------------------------------------------------------------------------
 Release date 2026-09-03
 DSP_Rev-xx-xx-74_WebUI-41
@@ -31,6 +71,7 @@ Changes/Enhancements:
 > NEW FEATURE: PRESETS are now active. Up to 4 stored snapshots can be stored, plus the "baseline" config can be toggled. PRESETS store all current Channels and Speakers settings. PRESETS do not store or recall any other data.
 > Live Updates are pushed to all attached clients. This means that if multiple users are active, that all data is shared across open windows, avoiding stale displayed data.
 > When Presets are updated or recalled, all open HTML Clients (web pages) are updated at the same time.
+> (8-ch and SW1 only) Adding low power standby and auto-low power standby options for power mode, to allow muting or disabling only the output modules while leaving all processing on for fast turn on (less than 1sec).
 > DANTE now shows installed Dante hardware IP status. 
 > DANTE network settings can be reset to DHCP from WebUI, if set to STATIC IP.
 > Added P3m Profile
@@ -58,7 +99,7 @@ Bug Fixes:
 > Fixed slow network control when in standby with Network Power Save Off, when talking to DSP. Related to DANTE information when powered off (Standby). System no longer tries to connect over the DANTE serial port when in standby.
 > SA8/IA8 with IcePower 400A2 modules only - Delays Log writing of Amp Channel protect until protect is active for more than 1 second this avoids false "protect on" being written to log, it does not block protection of module.
 > Fixes a bug where Mains Power and Network Power Save options would not be imported with a configuration.
-> back-end cleanup of FIleSystem Disc Drive mounting on initial bootup, adds Log nfo for any failue to mount and read the drive volume.
+> back-end cleanup of Filesystem Disc Drive mounting on initial bootup, adds Log info for any failure to mount and read the drive volume.
 
 ----------------------------------------------------------------------------------
 Release date 2026-07-24
@@ -806,7 +847,7 @@ Change List
 >Allows for Driver Outputs to be left undefined for speakers, especially bi-amp and tri-amp, without losing the output configuration. This allows for a speaker to have the output of only one driver routed the amp properly.
 
 Bug Fixes:
->fixes a condition where the Analog to Digital Convertor clock reference could be out of sync with the DSP processor, causing static audio or low output. This would only impact analog inputs and not DANTE or internal noise test.
+>fixes a condition where the Analog to Digital Convertor clock reference could be out of sync with the DSP processor, causing static audio or low output. This would only impact analog inputs and not DANTE or internal noise test. The above condition details: Clock source for the ADC setup Clock Control Value changes from MCLK (0x03) to XTAL (0x01) from within the ADC Driver code.
 >corrects the Channel EQ filter settings, to properly calculate the User EQ
 >If a speaker profile is selected but an output driver (amp channel output) is not selected, the display correctly updates.
 >Updated the Point3-GT speaker profile to fix a bug where the UI would hang on the speaker model and appear to be frozen.
