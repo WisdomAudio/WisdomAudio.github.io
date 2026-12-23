@@ -26,6 +26,15 @@ Roadmap Features:
 ----------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------
+Release date 2026-12-23
+DSP_Rev-xx-xx-76_WebUI-42
+
+This is a maintenance release only for SA2DSP, SA3DSP and SW1DSP. Does not apply to SA8DSP or IA8DSP
+
+Changes/Enhancements: none - 
+
+Bug Fixes: Corrects the output gain of the SA2, SA3, SW1 to align with earlier versions, fixes a bug only in release 75
+----------------------------------------------------------------------------------
 Release date 2026-12-21
 DSP_Rev-xx-xx-75_WebUI-42
 
